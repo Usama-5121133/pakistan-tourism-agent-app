@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --emerald:#1a6b3a;--emerald-light:#2d8a4e;--emerald-pale:#e6f4ec;
+  --gold:#c9973a;--gold-pale:#fdf3e3;
+  --ink:#1a1f2e;--ink-mid:#3d4663;--ink-soft:#6b7499;
+  --surface:#f7f8fa;--white:#ffffff;
+  --border:#e2e6ed;--border-strong:#c8cdd8;
+  --red:#c0392b;--red-pale:#fdf0ee;
+  --radius:14px;--radius-sm:8px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,#0d3d22 0%,var(--emerald) 60%,#2d8a4e 100%);
+  padding:2rem 2rem 3.5rem;position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:320px;height:320px;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.header::after{
+  content:'';position:absolute;bottom:-40px;left:10%;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.header-inner{position:relative;z-index:1;max-width:800px;margin:0 auto}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.badge{
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);
+  color:rgba(255,255,255,0.9);border-radius:20px;
+  padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+}
+.header h1{
+  font-size:2rem;font-weight:700;color:#fff;
+  line-height:1.15;margin-bottom:.5rem;
+}
+.header p{color:rgba(255,255,255,0.75);font-size:.95rem;line-height:1.6;max-width:560px}
+.flag{font-size:1.6rem;margin-right:.5rem}
+
+/* ── CARD LIFT ── */
+.card-lift{
+  max-width:800px;margin:-2rem auto 0;
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+  position:relative;z-index:10;
+}
+
+/* ── API KEY SECTION ── */
+.api-section{padding:1.5rem 1.75rem;border-bottom:1px solid var(--border)}
+.api-section label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem}
+.api-row{display:flex;gap:10px;align-items:center}
+.api-input{
+  flex:1;padding:10px 14px;border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm);font-size:.9rem;color:var(--ink);
+  background:var(--surface);outline:none;transition:border .2s;
+  font-family:monospace;letter-spacing:.05em;
+}
+.api-input:focus{border-color:var(--emerald)}
+.status-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  background:#ccc;transition:background .3s;
+}
+.status-dot.ok{background:#22c55e}
+.status-dot.err{background:#ef4444}
+.api-hint{font-size:11.5px;color:var(--ink-soft);margin-top:.4rem}
+.api-hint a{color:var(--emerald);text-decoration:none}
+
+/* ── MODEL SELECTOR ── */
+.model-section{
+  padding:.8rem 1.75rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.model-label{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.model-select{
+  padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  font-size:.85rem;color:var(--ink);background:var(--surface);outline:none;cursor:pointer;
+}
+.model-select:focus{border-color:var(--emerald)}
+
+/* ── QUICK CHIPS ── */
+.chips-section{padding:1rem 1.75rem;border-bottom:1px solid var(--border)}
+.chips-label{font-size:11.5px;color:var(--ink-soft);font-weight:500;margin-bottom:.6rem}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:20px;padding:5px 13px;font-size:12.5px;color:var(--ink-mid);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.chip:hover{background:var(--emerald-pale);border-color:var(--emerald);color:var(--emerald)}
+
+/* ── Q&A FORM ── */
+.qa-section{padding:1.5rem 1.75rem}
+.qa-label{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.6rem}
+.question-input{
+  width:100%;padding:14px 16px;border:1.5px solid var(--border-strong);
+  border-radius:var(--radius-sm);font-size:.95rem;color:var(--ink);
+  background:var(--white);outline:none;resize:vertical;min-height:90px;
+  line-height:1.6;transition:border .2s;font-family:inherit;
+}
+.question-input:focus{border-color:var(--emerald)}
+.question-input::placeholder{color:#b0b8cc}
+.ask-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--emerald);color:#fff;border:none;
+  border-radius:var(--radius-sm);padding:12px 24px;
+  font-size:.9rem;font-weight:600;cursor:pointer;
+  transition:background .15s,transform .1s;margin-top:.8rem;
+}
+.ask-btn:hover{background:var(--emerald-light)}
+.ask-btn:active{transform:scale(.98)}
+.ask-btn:disabled{background:#9fb8ab;cursor:not-allowed;transform:none}
+.btn-icon{width:16px;height:16px;fill:#fff;flex-shrink:0}
+
+/* ── ANSWER PANEL ── */
+.answer-panel{
+  margin-top:1.25rem;border-radius:var(--radius-sm);
+  border:1px solid var(--border);overflow:hidden;display:none;
+}
+.answer-panel.visible{display:block}
+.answer-header{
+  background:var(--emerald-pale);padding:10px 16px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #c3ddc9;
+}
+.answer-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--emerald);display:flex;align-items:center;justify-content:center;
+}
+.answer-avatar svg{width:14px;height:14px;fill:#fff}
+.answer-title{font-size:12px;font-weight:600;color:var(--emerald);letter-spacing:.3px}
+.answer-model{font-size:11px;color:#5a9b72;margin-left:auto}
+.answer-body{
+  padding:1.2rem 1.5rem;background:var(--white);
+  font-size:.92rem;line-height:1.75;color:var(--ink);white-space:pre-wrap;
+  min-height:80px;
+}
+.answer-body.loading{color:var(--ink-soft);font-style:italic}
+
+/* ── ERROR ── */
+.error-panel{
+  margin-top:1rem;padding:12px 16px;border-radius:var(--radius-sm);
+  background:var(--red-pale);border:1px solid #f5c6c2;
+  color:var(--red);font-size:.88rem;display:none;
+}
+.error-panel.visible{display:block}
+
+/* ── CONTEXT TOGGLE ── */
+.context-toggle{
+  margin-top:.75rem;border-top:1px solid var(--border);padding-top:.75rem;
+}
+.ctx-btn{
+  background:none;border:none;font-size:12px;color:var(--ink-soft);
+  cursor:pointer;text-decoration:underline;padding:0;
+}
+.context-box{
+  margin-top:.6rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px;font-size:.8rem;color:var(--ink-soft);
+  font-family:monospace;line-height:1.6;white-space:pre-wrap;display:none;max-height:200px;overflow-y:auto;
+}
+.context-box.visible{display:block}
+
+/* ── HISTORY ── */
+.history-section{
+  max-width:800px;margin:1.5rem auto 2rem;
+  display:none;
+}
+.history-section.visible{display:block}
+.history-title{
+  font-size:11.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:.75rem;padding:0 .25rem;
+}
+.history-item{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);
+  margin-bottom:.6rem;overflow:hidden;
+}
+.h-q{
+  padding:10px 16px;font-size:.88rem;color:var(--ink-mid);font-weight:500;
+  border-bottom:1px solid var(--border);background:var(--surface);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+}
+.h-q-text{flex:1;line-height:1.4}
+.h-time{font-size:11px;color:var(--ink-soft);white-space:nowrap;margin-top:1px}
+.h-a{padding:10px 16px;font-size:.86rem;color:var(--ink);line-height:1.65;white-space:pre-wrap}
+
+/* ── STATS BAR ── */
+.stats-bar{
+  max-width:800px;margin:.75rem auto 0;
+  display:flex;gap:12px;flex-wrap:wrap;
+  display:none;
+}
+.stats-bar.visible{display:flex}
+.stat-card{
+  flex:1;min-width:120px;background:var(--white);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:.6rem 1rem;
+}
+.stat-val{font-size:1.3rem;font-weight:700;color:var(--emerald)}
+.stat-lbl{font-size:11px;color:var(--ink-soft);letter-spacing:.3px;text-transform:uppercase}
+
+/* ── FOOTER ── */
+.footer{
+  text-align:center;padding:2rem;font-size:11.5px;color:var(--ink-soft);
+  border-top:1px solid var(--border);max-width:800px;margin:0 auto;
+}
+
+/* ── SPINNER ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* ── BLINK ── */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--emerald);vertical-align:text-bottom;animation:blink 0.7s steps(1) infinite;margin-left:2px}
+</style>
+</head>
+<body>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Pakistan Tourism RAG — ask any tourism question and get an AI-generated answer from the knowledge base</h2>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="badge-row">
+      <div class="badge">🏔 RAG System</div>
+      <div class="badge">LangChain</div>
+      <div class="badge">ChromaDB</div>
+      <div class="badge">Groq LLM</div>
+    </div>
+    <h1><span class="flag">🇵🇰</span>Pakistan Tourism AI Guide</h1>
+    <p>Retrieval-augmented generation: your questions are matched against a curated knowledge base of Pakistan tourism, then answered by a Groq-powered LLM in real time.</p>
+  </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="card-lift">
+
+  <!-- API KEY -->
+  <div class="api-section">
+    <label>Groq API Key</label>
+    <div class="api-row">
+      <input class="api-input" id="apiKey" type="password" placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx" oninput="onKeyChange()"/>
+      <div class="status-dot" id="statusDot"></div>
+    </div>
+    <div class="api-hint">Free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a> · Used only in your browser, never stored</div>
+  </div>
+
+  <!-- MODEL -->
+  <div class="model-section">
+    <span class="model-label">Model</span>
+    <select class="model-select" id="modelSelect">
+      <option value="llama-3.3-70b-versatile">LLaMA 3.3 70B — best quality</option>
+      <option value="llama-3.1-8b-instant">LLaMA 3.1 8B — fastest</option>
+      <option value="mixtral-8x7b-32768">Mixtral 8×7B — balanced</option>
+      <option value="gemma2-9b-it">Gemma2 9B — Google</option>
+    </select>
+  </div>
+
+  <!-- QUICK CHIPS -->
+  <div class="chips-section">
+    <div class="chips-label">Suggested questions</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- Q&A FORM -->
+  <div class="qa-section">
+    <label class="qa-label">Your Question</label>
+    <textarea class="question-input" id="questionInput" placeholder="e.g. What are the must-visit places in Hunza Valley and when is the best time to go?" rows="3"></textarea>
+    <button class="ask-btn" id="askBtn" onclick="askQuestion()" disabled>
+      <svg class="btn-icon" viewBox="0 0 20 20"><path d="M2 10l16-8-8 16-2-6-6-2z"/></svg>
+      <span id="btnLabel">Ask</span>
+    </button>
+
+    <!-- ANSWER -->
+    <div class="answer-panel" id="answerPanel">
+      <div class="answer-header">
+        <div class="answer-avatar">
+          <svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9V9h2v4zm0-6H9V5h2v2z"/></svg>
+        </div>
+        <span class="answer-title">AI Answer — Pakistan Tourism RAG</span>
+        <span class="answer-model" id="answerModel"></span>
+      </div>
+      <div class="answer-body" id="answerBody"></div>
+      <div class="context-toggle" id="contextToggle" style="padding:0 1.5rem .75rem;display:none">
+        <button class="ctx-btn" onclick="toggleContext()">Show retrieved context chunks</button>
+        <div class="context-box" id="contextBox"></div>
+      </div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-panel" id="errorPanel"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card"><div class="stat-val" id="statQueries">0</div><div class="stat-lbl">Questions asked</div></div>
+  <div class="stat-card"><div class="stat-val" id="statTime">—</div><div class="stat-lbl">Last response time</div></div>
+  <div class="stat-card"><div class="stat-val" id="statChunks">44</div><div class="stat-lbl">Knowledge chunks</div></div>
+</div>
+
+<!-- HISTORY -->
+<div class="history-section" id="historySection">
+  <div class="history-title">Session history</div>
+  <div id="historyList"></div>
+</div>
+
+<div class="footer">
+  Pipeline: User query → n-gram embedding → ChromaDB cosine search → Top-5 context chunks → Groq LLM prompt → Streamed answer<br>
+  Knowledge base: Lahore · Karachi · Hunza · K2 · Swat · Peshawar · Mohenjo-daro · UNESCO sites · Cuisine · Visas · Culture · Adventure
+</div>
+
+<script>
+const KNOWLEDGE_BASE = `
+=== PAKISTAN TOURISM KNOWLEDGE BASE ===
+
+--- Lahore ---
+Lahore is Pakistan's cultural capital and second-largest city, in Punjab province. Attractions: Lahore Fort (Shahi Qila, UNESCO World Heritage Site, built by Mughal Emperor Akbar in 16th century), Badshahi Mosque (1671, one of world's largest mosques, built by Aurangzeb), Shalimar Gardens (UNESCO, built by Shah Jahan 1641, 3 terraced gardens with 410 fountains), Walled City of Lahore with 13 historic gates (Delhi Gate, Roshnai Gate), Lahore Museum. Food Street on Fort Road and Gawalmandi are must-visit. Best time: October to March (15-25°C). Specialties: Lahori chargha (whole roasted chicken), nihari, haleem, siri paye.
+
+--- Karachi ---
+Karachi is Pakistan's largest city and economic hub on the Arabian Sea coast in Sindh. Attractions: Clifton Beach, Seaview Beach, Quaid-e-Azam's Mausoleum (founder Muhammad Ali Jinnah's tomb), Frere Hall (Victorian-era building), Mohatta Palace Museum, Port Grand (waterfront entertainment), Empress Market. Famous for nihari, biryani, and seafood. Burns Road is the famous food street. Best time: November to February (20-30°C sea breeze). Karachi has the Abdullah Shah Ghazi shrine with Thursday night qawwali.
+
+--- Islamabad ---
+Islamabad is Pakistan's modern capital, built in the 1960s. Known for wide tree-lined boulevards, Margalla Hills. Faisal Mosque is one of the world's largest mosques. Pakistan Monument celebrates unity of four provinces. Daman-e-Koh is a hilltop viewpoint. Shakarparian Hills, Lok Virsa Museum (folk heritage), Rose and Jasmine Garden, Rawal Lake. Taxila (UNESCO World Heritage Site) is 35 km away with Gandharan civilization ruins from 6th century BCE. Best time: March to May and September to November.
+
+--- Hunza Valley ---
+Hunza Valley is one of Pakistan's most celebrated destinations in Gilgit-Baltistan at about 2,438 meters altitude. Mountains: Rakaposhi (7,788m), Ultar Sar (7,388m). Attractions: Baltit Fort (700-year-old fortress overlooking Karimabad), Altit Fort (900+ years old, oldest fort in Hunza), Eagle's Nest viewpoint for sunrise views, Attabad Lake (brilliant turquoise lake formed after 2010 landslide), Hoper Glacier. The Karakoram Highway passes through Hunza. Local specialties: dried fruits, apricots, nuts, cherry juice. Hunza people known for longevity. Best time: April-October; cherry and apricot blossoms in April-May; clear mountain views June-September.
+
+--- Gilgit-Baltistan ---
+Gilgit-Baltistan is Pakistan's northernmost territory and home to some of the world's highest peaks. Meeting point of Karakoram, Himalayas, and Hindu Kush ranges. K2 (8,611m) is the world's second-highest mountain, located here. Other peaks: Gasherbrum I and II, Broad Peak, Nanga Parbat (8,126m, 9th highest, called Killer Mountain). Skardu is a base camp for K2 expeditions. Deosai Plains (world's second-highest plateau at 4,114m) is a national park home to Himalayan brown bears. Sheosar Lake and Satpara Lake near Skardu. Best time: May to October.
+
+--- Swat Valley ---
+Swat Valley in Khyber Pakhtunkhwa is called the "Switzerland of Pakistan" for lush green mountains, waterfalls, and rivers. Attractions: Mingora (main city), Malam Jabba Ski Resort (Pakistan's best ski resort, slopes at 2804m altitude, December to March), Madyan and Bahrain (riverside towns), Mahodand Lake (3,020m altitude, crystal clear), Buddhist ruins of Butkara Stupa (3rd century BCE). Swat River offers trout fishing. Ancient center of Gandhara civilization. Best time: April-October for sightseeing; December-February for skiing.
+
+--- Naran and Kaghan Valley ---
+Kaghan Valley in Khyber Pakhtunkhwa stretches 155 km from Balakot to Babusar Top. Lake Saiful Muluk at 3,224m is one of Pakistan's highest lakes with fairy princess folklore. Naran is the main tourist hub. Lulusar Lake, Babusar Pass at 4,173m connects Kaghan to Gilgit-Baltistan. Shogran is a beautiful meadow plateau. Accessible June-September; road closes in winter due to heavy snowfall. Trout fishing and trekking popular.
+
+--- Fairy Meadows and Nanga Parbat ---
+Fairy Meadows (Joot) is a grassland at 3,300m altitude serving as base for trekking to Nanga Parbat base camp. Located in Diamer district of Gilgit-Baltistan. Offers stunning views of Nanga Parbat (8,126m, Killer Mountain, world's 9th highest). Access: jeep track from Raikot then 3-4 hour trek. Small guesthouse community at Fairy Meadows. Best time: June to September.
+
+--- Peshawar ---
+Peshawar is the capital of Khyber Pakhtunkhwa, one of the oldest cities in South Asia. Attractions: Qissa Khwani Bazaar (Storytellers' Bazaar, one of Asia's most famous bazaars), Peshawar Museum (finest collections of Gandharan art), Mahabat Khan Mosque (Mughal-era, built 1630), Sethi House (merchant heritage), Bala Hisar Fort. Known for chapli kebab (flat minced meat kebab), karahi, kabuli pulao. Best time: March-May and September-November.
+
+--- Mohenjo-daro ---
+Mohenjo-daro in Sindh province is an ancient Indus Valley Civilization city dating to around 2500 BCE. UNESCO World Heritage Site. One of world's earliest urban settlements with sophisticated streets, drainage systems, a Great Bath, Citadel Mound, and residential areas. On-site museum has artifacts including the famous Dancing Girl figurine. Located near Larkana city. Best time: November to February.
+
+--- Shandur Pass and Polo Festival ---
+Shandur Pass at 3,719m is called "Roof of the World." Hosts annual Polo Festival in July between teams from Chitral and Gilgit. One of world's most unique sporting events, on world's highest polo ground.
+
+--- Kalash Valleys ---
+Kalash Valleys (Bumburet, Birir, Rumbur) in Chitral district are home to indigenous Kalasha people with a unique polytheistic religion. Women wear colorful embroidered dresses and elaborate headdresses. Major festivals: Chilam Joshi (spring, May), Uchau (summer, August), Choimus (winter solstice, December). Accessible from Chitral city. Best time: May-June and September-October.
+
+--- Khunjerab Pass ---
+Khunjerab Pass at 4,693m is the world's highest paved international border crossing, connecting Pakistan to China's Xinjiang region. Located on the Karakoram Highway. Spectacular scenery.
+
+--- Multan ---
+Multan is the City of Saints in Punjab. Major shrines: Bahauddin Zakariya Shrine, Shah Rukn-e-Alam Shrine (magnificent blue-tiled mausoleum), Shah Shams Tabriz Shrine. Multan Fort is historic. Famous for blue pottery and sohan halwa (sweet). Best time: October to March.
+
+--- Murree ---
+Murree is a hill station in Punjab at 2,291m altitude, 54 km from Islamabad. Mall Road, Pindi Point, Kashmir Point. Nathiagali and Ayubia in the Galiyat region are nearby hill stations with pine forests and hiking. Best time: April-October. Heavy snowfall November-February is also popular.
+
+=== CUISINE AND FOOD ===
+Pakistani cuisine is hearty, flavorful, and varies regionally.
+Punjabi: Nihari (slow-cooked beef stew), Haleem (lentil and meat stew), Lahori chargha (roasted whole chicken), Siri Paye (head and trotters curry), Makki di Roti with Sarson da Saag (cornbread with mustard greens), Shami kebab.
+Sindhi: Sindhi biryani (fragrant rice with meat and potatoes), Sindhi curry, Sai Bhaji (spinach and lentil).
+Pashtun/KPK: Chapli kebab (flat minced meat kebab, Peshawar specialty), Karahi (meat in wok-like dish), Kabuli Pulao (rice with carrots and raisins).
+Balochi: Sajji (whole lamb or chicken roasted over charcoal), Dampukht (meat cooked in own steam).
+Street food: Chaat, Dahi Puri, Samosa, Paratha rolls, Seekh kebabs, Kulfi, Jalebi, Gulab Jamun.
+Beverages: Lassi (yogurt drink), Sugarcane juice, Rooh Afza, Chai (spiced milk tea), Kashmiri pink chai (salty pink tea).
+Famous food streets: Fort Road (Lahore), Gawalmandi (Lahore), Burns Road (Karachi), Namak Mandi (Peshawar).
+
+=== ADVENTURE TOURISM ===
+Pakistan is a world-class adventure destination.
+Trekking: K2 Base Camp Trek (16-22 days, one of world's greatest treks), Concordia Trek ("Throne Room of Mountain Gods"), Snow Lake Trek, Gondogoro La Trek, Fairy Meadows Trek, Biafo-Hispar Glacier Trek.
+Five 8000m peaks: K2 (8,611m), Nanga Parbat (8,126m), Gasherbrum I (8,080m), Broad Peak (8,051m), Gasherbrum II (8,035m).
+Skiing: Malam Jabba in Swat (December-March). Naltar in Gilgit-Baltistan hosts national skiing competitions.
+Rafting: Kunhar River in Kaghan (Grade III-IV rapids). Swat River also offers rafting.
+Paragliding: Mushkpuri Top in Nathiagali. Various locations in Gilgit-Baltistan.
+Jeep Safaris: Karakoram Highway, Deosai Plains, mountain valleys.
+
+=== PRACTICAL TRAVEL INFORMATION ===
+Visa: Pakistan offers visa on arrival for citizens of approximately 50 countries and e-visa for others. E-visa processing: 48-72 hours. Check NADRA website for current policies.
+Best time to visit:
+- Northern Mountains (Hunza, Gilgit, Skardu, K2): May to October
+- Southern Plains (Lahore, Multan, Sindh): October to March (avoid hot summers May-September, temperatures can exceed 45°C)
+- Coastal (Karachi, Gwadar): November to February
+- Hill stations (Murree, Swat): Year-round; snowfall November-February
+Getting around: PIA, Airblue, Serene Air for domestic flights. Karakoram Highway (KKH, N-35) is one of world's highest paved roads connecting to China. Pakistan Railways connects major cities. DAEWOO and Faisal Movers for inter-city buses.
+Currency: Pakistani Rupee (PKR). USD/GBP/EUR easily exchangeable in cities. ATMs widely available.
+Safety: Pakistan has improved significantly in security. Tourist areas generally safe. Government established special Tourist Police Force. Always check current travel advisories.
+Communication: Jazz, Telenor, Zong, or Ufone SIM cards obtainable with passport. 4G in cities.
+Health: Drink bottled water. Recommended vaccines: Hepatitis A and B, Typhoid, routine vaccinations. Altitude sickness concern above 3,000m.
+Accommodation: Pearl Continental, Serena Hotels, Marriott for luxury. PTDC motels (government-run) available across tourist sites.
+
+=== UNESCO WORLD HERITAGE SITES ===
+1. Archaeological Ruins of Mohenjo-daro (Sindh) - c.2500 BCE Indus Valley Civilization
+2. Taxila (near Islamabad) - ancient Gandharan city, 6th century BCE onwards
+3. Buddhist Ruins of Takht-i-Bahi (KPK)
+4. Fort and Shalimar Gardens in Lahore (Punjab) - Mughal era
+5. Historical Monuments at Makli, Thatta (Sindh) - massive necropolis, 10 sq km
+6. Rohtas Fort (Punjab) - 16th century fort by Sher Shah Suri
+
+=== CULTURE ===
+Music: Qawwali (Sufi devotional, popularized by Nusrat Fateh Ali Khan), classical music, folk music (Punjabi, Sindhi, Pashto), modern pop from Coke Studio.
+Festivals: Eid ul-Fitr, Eid ul-Adha, Shandur Polo Festival (July), Kalash festivals, Jashn-e-Baharan.
+Sufi Shrines: Data Darbar in Lahore (largest Sufi shrine in South Asia). Thursday nights feature live qawwali at many shrines.
+Handicrafts: Multani blue pottery, Sindhi embroidery and mirror-work (sheesha), Kashmiri shawls, Balochi embroidery, truck art (colorfully decorated trucks, an iconic art form), copper brasswork, wood carving (Swat), carpet weaving.
+Shopping: Anarkali Bazaar and Liberty Market in Lahore; Zainab Market and Tariq Road in Karachi; Namak Mandi in Peshawar. Ajrak (Sindhi block-printed fabric), silver jewelry, lapis lazuli, onyx items popular buys.
+`;
+
+const QUICK_QUESTIONS = [
+  "What are the top places to visit in Pakistan?",
+  "Best time to visit Hunza Valley?",
+  "How do I trek to K2 base camp?",
+  "What food should I try in Lahore?",
+  "Is Pakistan safe for tourists?",
+  "Pakistan UNESCO heritage sites?",
+  "How to get a visa for Pakistan?",
+  "What adventure activities are available?",
+];
+
+let queryCount = 0;
+let lastTime = null;
+let contextVisible = false;
+
+function init() {
+  const chips = document.getElementById('chips');
+  QUICK_QUESTIONS.forEach(q => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = q;
+    c.onclick = () => { document.getElementById('questionInput').value = q; onKeyChange(); document.getElementById('questionInput').focus(); };
+    chips.appendChild(c);
+  });
+}
+
+function onKeyChange() {
+  const key = document.getElementById('apiKey').value.trim();
+  const btn = document.getElementById('askBtn');
+  const dot = document.getElementById('statusDot');
+  const hasQ = document.getElementById('questionInput').value.trim().length > 5;
+  if (key.startsWith('gsk_') && key.length > 20) {
+    dot.className = 'status-dot ok';
+    btn.disabled = !hasQ;
+  } else if (key.length > 0) {
+    dot.className = 'status-dot err';
+    btn.disabled = true;
+  } else {
+    dot.className = 'status-dot';
+    btn.disabled = true;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('questionInput').addEventListener('input', onKeyChange);
+  document.getElementById('questionInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); askQuestion(); }
+  });
+  init();
+});
+
+function buildEmbedding(text, dim = 128) {
+  const words = text.toLowerCase().match(/\w+/g) || [];
+  const vec = new Array(dim).fill(0);
+  words.forEach((w, i) => {
+    for (let j = 0; j < w.length; j++) {
+      const ng = w.slice(j, j + 3);
+      let h = 0;
+      for (let k = 0; k < ng.length; k++) h = (h * 31 + ng.charCodeAt(k)) >>> 0;
+      vec[h % dim] += 1 / (1 + i * 0.1);
+    }
+  });
+  const mag = Math.sqrt(vec.reduce((s, x) => s + x * x, 0)) || 1;
+  return vec.map(x => x / mag);
+}
+
+function cosineSim(a, b) {
+  let dot = 0;
+  for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
+  return dot;
+}
+
+function retrieveContext(query, topK = 5) {
+  const sections = KNOWLEDGE_BASE.split(/\n(?=---|\=\=\=)/).filter(s => s.trim().length > 80);
+  const qVec = buildEmbedding(query);
+  const scored = sections.map(s => ({ text: s.trim(), score: cosineSim(qVec, buildEmbedding(s)) }));
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, topK).map(s => s.text).join('\n\n---\n\n');
+}
+
+async function askQuestion() {
+  const key = document.getElementById('apiKey').value.trim();
+  const question = document.getElementById('questionInput').value.trim();
+  const model = document.getElementById('modelSelect').value;
+
+  if (!key || !question) return;
+
+  const btn = document.getElementById('askBtn');
+  const panel = document.getElementById('answerPanel');
+  const body = document.getElementById('answerBody');
+  const errorDiv = document.getElementById('errorPanel');
+  const ctxToggle = document.getElementById('contextToggle');
+  const ctxBox = document.getElementById('contextBox');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> <span>Searching knowledge base…</span>';
+  panel.classList.add('visible');
+  body.className = 'answer-body loading';
+  body.textContent = 'Retrieving relevant context from Pakistan tourism knowledge base…';
+  errorDiv.classList.remove('visible');
+  ctxToggle.style.display = 'none';
+  contextVisible = false;
+  document.getElementById('answerModel').textContent = model;
+
+  const t0 = performance.now();
+  const context = retrieveContext(question);
+  ctxBox.textContent = context;
+
+  const systemPrompt = `You are an expert Pakistan Tourism Guide AI assistant. You help tourists learn about Pakistan's magnificent destinations, culture, food, history, and travel logistics.
+
+Use the following retrieved context from the knowledge base to answer accurately. If context lacks information, still draw on your knowledge of Pakistan tourism. Be enthusiastic, specific, and helpful. Highlight unique experiences Pakistan offers.
+
+Retrieved Context:
+${context}`;
+
+  btn.innerHTML = '<span class="spinner"></span> <span>Generating answer…</span>';
+  body.textContent = '';
+  body.className = 'answer-body';
+
+  let fullText = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+
+  try {
+    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1024,
+        temperature: 0.35,
+        stream: true,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: question },
+        ],
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+
+    body.appendChild(cursor);
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = decoder.decode(value).split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
+        try {
+          const delta = JSON.parse(line.slice(6)).choices[0]?.delta?.content;
+          if (delta) {
+            fullText += delta;
+            body.insertBefore(document.createTextNode(delta), cursor);
+          }
+        } catch {}
+      }
+    }
+
+    cursor.remove();
+
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+    queryCount++;
+    document.getElementById('statQueries').textContent = queryCount;
+    document.getElementById('statTime').textContent = elapsed + 's';
+    document.getElementById('statsBar').classList.add('visible');
+    ctxToggle.style.display = 'block';
+    addToHistory(question, fullText);
+
+  } catch (err) {
+    cursor.remove();
+    body.textContent = '';
+    panel.classList.remove('visible');
+    errorDiv.textContent = 'Error: ' + err.message + (err.message.includes('401') ? ' — Check your Groq API key.' : '');
+    errorDiv.classList.add('visible');
+  }
+
+  btn.innerHTML = `<svg class="btn-icon" viewBox="0 0 20 20"><path d="M2 10l16-8-8 16-2-6-6-2z"/></svg><span>Ask</span>`;
+  btn.disabled = false;
+}
+
+function toggleContext() {
+  contextVisible = !contextVisible;
+  const box = document.getElementById('contextBox');
+  const btn = document.querySelector('.ctx-btn');
+  box.classList.toggle('visible', contextVisible);
+  btn.textContent = contextVisible ? 'Hide context chunks' : 'Show retrieved context chunks';
+}
+
+function addToHistory(q, a) {
+  const section = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  section.classList.add('visible');
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  const short = a.length > 280 ? a.slice(0, 280) + '…' : a;
+  item.innerHTML = `<div class="h-q"><span class="h-q-text">${q}</span><span class="h-time">${now}</span></div><div class="h-a">${short}</div>`;
+  list.insertBefore(item, list.firstChild);
+  if (list.children.length > 5) list.removeChild(list.lastChild);
+}
+</script>
+</body>
+</html>
